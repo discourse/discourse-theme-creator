@@ -1,8 +1,8 @@
 import { hash } from "@ember/helper";
 import { LinkTo } from "@ember/routing";
+import SchemaThemeSettingEditor from "discourse/admin/components/schema-setting/editor";
 import icon from "discourse/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import UserSchemaThemeSettingEditor from "../../../../components/user-schema-theme-setting-editor";
 
 export default <template>
   <div class="customize-themes-show-schema__header row">
@@ -18,7 +18,7 @@ export default <template>
     </h2>
   </div>
 
-  <UserSchemaThemeSettingEditor
+  <SchemaThemeSettingEditor
     @id={{@model.theme.id}}
     @routeToRedirect="user.themes.show"
     @schema={{@model.setting.objects_schema}}

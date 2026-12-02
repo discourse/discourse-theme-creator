@@ -242,6 +242,18 @@
       margin-bottom: 0;
     }
 
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 0.25em;
+    }
+
+    .picker {
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
     .hex {
       text-align: center;
     }

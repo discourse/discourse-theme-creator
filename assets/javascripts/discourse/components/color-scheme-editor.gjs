@@ -2,10 +2,19 @@ import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import ColorInput from "discourse/admin/components/color-input";
+import { isValidHex, normalizeHex } from "discourse/lib/color-transformations";
 import { i18n } from "discourse-i18n";
 
+function pickerValue(hex) {
+  return isValidHex(hex) ? `#${normalizeHex(hex)}` : "#000000";
+}
+
 export default class ColorSchemeEditor extends Component {
+  @action
+  setHex(color, event) {
+    color.set("hex", event.target.value.replace(/^#/, ""));
+  }
+
   @action
   revert(color) {
     color.revert();
@@ -17,7 +26,7 @@ export default class ColorSchemeEditor extends Component {
   }
 
   <template>
-    {{#if this.colors.length}}
+    {{#if @colors.length}}
       <table class="table colors">
         <thead>
           <tr>
@@ -27,9 +36,10 @@ export default class ColorSchemeEditor extends Component {
           </tr>
         </thead>
         <tbody>
-          {{#each this.colors as |c|}}
+          {{#each @colors as |c|}}
             <tr
-              class="{{if c.changed 'changed'}}{{if c.valid 'valid' 'invalid'}}"
+              class="{{if c.changed 'changed'}}
+                {{if c.valid 'valid' 'invalid'}}"
             >
               <td class="name" title={{c.name}}>
                 <b>{{c.translatedName}}</b>
@@ -37,11 +47,21 @@ export default class ColorSchemeEditor extends Component {
                 <span class="description">{{c.description}}</span>
               </td>
               <td class="hex">
-                <ColorInput
-                  @hexValue={{c.hex}}
-                  @brightnessValue={{c.brightness}}
-                  @valid={{c.valid}}
-                />
+                <div class="color-picker">
+                  <span class="add-on">#</span>
+                  <input
+                    {{on "input" (fn this.setHex c)}}
+                    value={{c.hex}}
+                    type="text"
+                    class="hex-input"
+                  />
+                  <input
+                    {{on "input" (fn this.setHex c)}}
+                    value={{pickerValue c.hex}}
+                    type="color"
+                    class="picker"
+                  />
+                </div>
               </td>
               <td class="actions">
                 <button
