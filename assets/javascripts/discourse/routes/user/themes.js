@@ -4,7 +4,6 @@ import ArrayProxy from "@ember/array/proxy";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import InstallThemeModal from "discourse/admin/components/modal/install-theme";
-import ColorSchemeColor from "discourse/admin/models/color-scheme-color";
 import DiscourseRoute from "discourse/routes/discourse";
 import { i18n } from "discourse-i18n";
 import UserThemesEditLocalModal from "../../components/modal/user-themes-edit-local-modal";
@@ -24,23 +23,7 @@ export default class UserThemes extends DiscourseRoute {
           loading: true,
         });
         data.extras.color_schemes.forEach((colorScheme) => {
-          colorSchemes.pushObject(
-            UserColorScheme.create({
-              id: colorScheme.id,
-              name: colorScheme.name,
-              is_base: colorScheme.is_base,
-              theme_id: colorScheme.theme_id,
-              theme_name: colorScheme.theme_name,
-              base_scheme_id: colorScheme.base_scheme_id,
-              colors: colorScheme.colors.map(function (c) {
-                return ColorSchemeColor.create({
-                  name: c.name,
-                  hex: c.hex,
-                  default_hex: c.default_hex,
-                });
-              }),
-            })
-          );
+          colorSchemes.pushObject(UserColorScheme.create(colorScheme));
         });
 
         data.set("colorSchemes", colorSchemes);

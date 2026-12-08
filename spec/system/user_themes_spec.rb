@@ -18,6 +18,25 @@ RSpec.describe "User themes" do
     expect(page).to have_css(".current-style")
   end
 
+  it "can edit and save a theme palette color" do
+    user = Fabricate(:user)
+    theme = Fabricate(:theme, user: user)
+    palette = Fabricate(:color_scheme, theme: theme)
+    color = palette.color_scheme_colors.first
+    sign_in(user)
+
+    visit "/u/#{user.username}/themes/#{theme.id}/colors/#{palette.id}"
+    row = find("tr", text: color.name)
+    expect(row).to have_field(type: "text", with: color.hex)
+    row.find("input[type=text]").fill_in with: "ace"
+    expect(row.find("input[type=color]").value).to eq("#aaccee")
+    click_button I18n.t("js.theme_creator.save")
+    expect(page).to have_link(I18n.t("js.theme_creator.preview"))
+
+    page.refresh
+    expect(find("tr", text: color.name)).to have_field(type: "text", with: "ace")
+  end
+
   it "can navigate to the user themes page and create a theme" do
     user = Fabricate(:user)
     sign_in(user)
