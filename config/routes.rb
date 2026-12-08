@@ -2,6 +2,8 @@
 
 Discourse::Application.routes.draw do
   mount ::ThemeCreator::Engine, at: "/user_themes"
+  # core's route is admin-only, and the install modal always loads it
+  get "admin/config/customize/popular-themes" => "admin/config/customize#popular_themes"
   get "theme/:theme_id" => "theme_creator/theme_creator#share_info"
   get "theme/:username/:slug" => "theme_creator/theme_creator#share_info",
       :constraints => {

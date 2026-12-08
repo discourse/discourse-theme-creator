@@ -18,6 +18,7 @@ after_initialize do
   require_relative "app/jobs/scheduled/cleanup_topics"
   require_relative "lib/theme_creator/application_controller_extension"
   require_relative "lib/theme_creator/application_helper_extension"
+  require_relative "lib/theme_creator/guardian_extension"
 
   # We're re-using a lot of locale strings from the admin section
   # so we need to load it for non-staff users.
@@ -158,6 +159,9 @@ after_initialize do
   reloadable_patch do |plugin|
     ApplicationController.prepend(ThemeCreator::ApplicationControllerExtension)
     ApplicationHelper.prepend(ThemeCreator::ApplicationHelperExtension)
+    Guardian.prepend(ThemeCreator::GuardianExtension)
+    Admin::Config::CustomizeController.skip_before_action :ensure_admin, only: :popular_themes
+    Admin::Config::CustomizeController.before_action :ensure_logged_in, only: :popular_themes
   end
 
   add_user_api_key_scope(

@@ -27,7 +27,9 @@ RSpec.describe "Discourse Theme Creator - user theme setting" do
   it "can edit settings" do
     visit "/u/#{current_user.username}/themes/#{theme.id}"
 
-    find("[data-setting='super_feature_enabled'] .setting-value").click
+    PageObjects::Components::FormKitField.new(
+      find("[data-setting='super_feature_enabled'] .form-kit__field"),
+    ).toggle
     find(".setting-controls__ok").click
 
     expect(admin_customize_themes_page).to have_overridden_setting("super_feature_enabled")
